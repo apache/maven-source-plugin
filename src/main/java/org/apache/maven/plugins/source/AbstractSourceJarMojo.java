@@ -55,8 +55,6 @@ import org.codehaus.plexus.util.FileUtils;
 public abstract class AbstractSourceJarMojo extends AbstractMojo {
     private static final String[] DEFAULT_INCLUDES = new String[] {"**/**"};
 
-    private static final String[] DEFAULT_EXCLUDES = new String[] {};
-
     protected AbstractSourceJarMojo(MavenProjectHelper projectHelper, @Named("jar") JarArchiver jarArchiver) {
         this.projectHelper = projectHelper;
         this.jarArchiver = jarArchiver;
@@ -540,7 +538,7 @@ public abstract class AbstractSourceJarMojo extends AbstractMojo {
 
     /**
      * Combines the user parameter {@link #excludes}, the default excludes from plexus FileUtils, and the contents of
-     * the parameter addionalExcludes.
+     * the parameter additionalExcludes.
      *
      * @param additionalExcludes Additional excludes to add to the array
      * @return The combined list of excludes.
@@ -558,10 +556,6 @@ public abstract class AbstractSourceJarMojo extends AbstractMojo {
 
         if (additionalExcludes != null && !additionalExcludes.isEmpty()) {
             combinedExcludes.addAll(additionalExcludes);
-        }
-
-        if (combinedExcludes.isEmpty()) {
-            combinedExcludes.addAll(Arrays.asList(DEFAULT_EXCLUDES));
         }
 
         return combinedExcludes.toArray(new String[0]);
