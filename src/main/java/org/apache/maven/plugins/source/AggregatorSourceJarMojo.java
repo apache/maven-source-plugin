@@ -56,8 +56,8 @@ public class AggregatorSourceJarMojo extends SourceJarMojo {
     }
 
     /**
-     * The modules collected under this project, i.e. its own descendants in the reactor. Unlike
-     * {@link #reactorProjects}, which is the full list of projects in the whole build, this does not change
+     * The modules collected under this project, i.e. its own descendants in the reactor. Unlike the full list
+     * of reactor projects, which covers every project in the whole build, this does not change
      * depending on what else happens to be in the reactor, so the resulting archive is the same whether this
      * project is built standalone or as part of a larger multi-level reactor.
      */

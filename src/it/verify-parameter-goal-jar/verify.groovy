@@ -39,7 +39,6 @@ assert buildLog.text.contains('    skipSource (Default: false)')
 assert buildLog.text.contains('    useDefaultExcludes (Default: true)')
 assert buildLog.text.contains('    useDefaultManifestFile (Default: false)')
 
-// Make sure the session/reactorProjects will not be visible for users
+// Make sure the session will not be visible for users
 assert !buildLog.text.contains('    session (Default: ${session})')
-assert !buildLog.text.contains('    reactorProjects (Default: ${reactorProjects})')
 

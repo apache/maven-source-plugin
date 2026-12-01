@@ -186,12 +186,6 @@ public abstract class AbstractSourceJarMojo extends AbstractMojo {
     protected String finalName;
 
     /**
-     * Contains the full list of projects in the reactor.
-     */
-    @Parameter(defaultValue = "${reactorProjects}", readonly = true)
-    protected List<MavenProject> reactorProjects;
-
-    /**
      * Whether creating the archive should be forced. If set to true, the jar will always be created. If set to false,
      * the jar will only be created when the sources are newer than the jar.
      *
