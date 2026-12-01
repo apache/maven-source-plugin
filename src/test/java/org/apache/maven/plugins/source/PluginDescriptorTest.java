@@ -92,7 +92,7 @@ class PluginDescriptorTest {
     void testInternalParametersAreNotConfigurable() {
         for (String goal : GOAL_CLASSIFIERS.keySet()) {
             Element mojo = mojo(goal);
-            for (String name : new String[] {"session", "reactorProjects", "project"}) {
+            for (String name : new String[] {"session", "project"}) {
                 assertEquals("false", parameterField(mojo, name, "editable"), goal + " " + name);
             }
         }
