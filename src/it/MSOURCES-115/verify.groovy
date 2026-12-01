@@ -17,63 +17,15 @@
  * under the License.
  */
 
-import java.io.*;
-import java.util.jar.*;
+import java.util.jar.JarFile
 
-try
-{
-    File clientJarFile = new File( basedir, "client/target/client-1.0-SNAPSHOT-sources.jar" );
-    File serverJarFile = new File( basedir, "server/target/server-1.0-SNAPSHOT-sources.jar" );
-
-    System.out.println( "Checking for existence of " + clientJarFile );
-    if ( !clientJarFile.isFile() )
-    {
-        System.out.println( "FAILURE!" );
-        return false;
-    }
-
-    System.out.println( "Checking for existence of " + serverJarFile );
-    if ( !serverJarFile.isFile() )
-    {
-        System.out.println( "FAILURE!" );
-        return false;
-    }
-
-    JarFile clientJar = new JarFile( clientJarFile );
-    JarFile serverJar = new JarFile( serverJarFile );
-
-    System.out.println( "Checking client sources jar contains its own module's source" );
-    if ( clientJar.getEntry( "ClientThing.java" ) == null )
-    {
-        System.out.println( "FAILURE!" );
-        return false;
-    }
-
-    System.out.println( "Checking client sources jar does not contain the unrelated server module's source" );
-    if ( clientJar.getEntry( "ServerThing.java" ) != null )
-    {
-        System.out.println( "FAILURE!" );
-        return false;
-    }
-
-    System.out.println( "Checking server sources jar contains its own module's source" );
-    if ( serverJar.getEntry( "ServerThing.java" ) == null )
-    {
-        System.out.println( "FAILURE!" );
-        return false;
-    }
-
-    System.out.println( "Checking server sources jar does not contain the unrelated client module's source" );
-    if ( serverJar.getEntry( "ClientThing.java" ) != null )
-    {
-        System.out.println( "FAILURE!" );
-        return false;
+def sourcesJarEntries(String module) {
+    def jarFile = new File(basedir, "${module}/target/${module}-1.0-SNAPSHOT-sources.jar")
+    assert jarFile.isFile()
+    new JarFile(jarFile).withCloseable { jar ->
+        jar.entries().toList()*.name.findAll { !it.startsWith('META-INF/') }
     }
 }
-catch( Throwable t )
-{
-    t.printStackTrace();
-    return false;
-}
 
-return true;
+assert sourcesJarEntries('client') == ['ClientThing.java']
+assert sourcesJarEntries('server') == ['ServerThing.java']
