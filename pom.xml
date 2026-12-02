@@ -139,6 +139,12 @@ under the License.
       <version>4.16.0</version>
     </dependency>
     <dependency>
+      <!-- used for its resource collection and file selectors: keep the version that plexus-archiver brings -->
+      <groupId>org.codehaus.plexus</groupId>
+      <artifactId>plexus-io</artifactId>
+      <version>3.8.1</version>
+    </dependency>
+    <dependency>
       <groupId>org.codehaus.plexus</groupId>
       <artifactId>plexus-utils</artifactId>
     </dependency>

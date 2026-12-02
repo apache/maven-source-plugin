@@ -39,7 +39,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Per-option checks of the jar and test-jar goals: which entries end up in the archive, which file name
- * the classifier gives it, and when no archive is created.
+ * the classifier gives it, when no archive is created, and when an up-to-date one is written again.
  */
 @MojoTest
 class SourceJarMojoOptionsTest extends AbstractSourcePluginTest {
@@ -148,6 +148,25 @@ class SourceJarMojoOptionsTest extends AbstractSourcePluginTest {
                         "foo/project001/AppTest.java",
                         "foo/project001/",
                         "foo/"));
+    }
+
+    @Test
+    @Basedir("/unit/project-001")
+    @MojoParameter(name = "forceCreation", value = "true")
+    void testJarForceCreationWritesUpToDateArchiveAgain(
+            @InjectMojo(goal = "jar") SourceJarMojo first, @InjectMojo(goal = "jar") SourceJarMojo second)
+            throws Exception {
+        first.execute();
+        File archive = getSourceArchive(new File(tempDir, "target"));
+        // no longer an archive, but newer than the sources: only forcing has it written again
+        Files.write(archive.toPath(), new byte[0]);
+
+        second.execute();
+
+        assertJarContent(
+                archive,
+                addMavenDescriptor(
+                        "default-configuration.properties", "foo/project001/App.java", "foo/project001/", "foo/"));
     }
 
     @Test

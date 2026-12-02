@@ -64,7 +64,8 @@ public abstract class AbstractSourceJarMojo extends AbstractMojo {
 
     /**
      * List of files to include. Specified as fileset patterns which are relative to the input directory whose contents
-     * is being packaged into the JAR.
+     * is being packaged into the JAR. Since 3.5.0, a directory is only added to the JAR together with a file in or
+     * below it: one that is empty, or whose files are all excluded, is left out.
      *
      * @since 2.1
      */
@@ -109,6 +110,11 @@ public abstract class AbstractSourceJarMojo extends AbstractMojo {
      * The Jar archiver.
      */
     private final JarArchiver jarArchiver;
+
+    /**
+     * The directories without files, which are left out of the archive.
+     */
+    private final EmptyDirectories emptyDirectories = new EmptyDirectories();
 
     /**
      * The archive configuration to use. See <a href="http://maven.apache.org/shared/maven-archiver/index.html">Maven
@@ -305,7 +311,12 @@ public abstract class AbstractSourceJarMojo extends AbstractMojo {
 
             try {
                 archiver.setOutputFile(outputFile);
-                archive.setForced(forceCreation);
+                // the archiver only looks at what it archives, which a directory that lost its last file is not
+                boolean outdated = emptyDirectories.anyNewerThan(outputFile);
+                if (outdated) {
+                    getLog().debug("a directory in which a file set selects no file is newer than " + outputFile);
+                }
+                archive.setForced(forceCreation || outdated);
 
                 getLog().debug("create archive " + outputFile);
                 archiver.createArchive(session, project, archive);
@@ -453,10 +464,12 @@ public abstract class AbstractSourceJarMojo extends AbstractMojo {
             throws MojoExecutionException {
         try {
             getLog().debug("add directory " + sourceDirectory + " to archiver");
-            archiver.addFileSet(DefaultFileSet.fileSet(sourceDirectory)
-                    .includeExclude(pIncludes, pExcludes)
-                    .followingSymLinks(followSymlinks));
-        } catch (ArchiverException e) {
+            addFileSet(
+                    archiver,
+                    DefaultFileSet.fileSet(sourceDirectory)
+                            .includeExclude(pIncludes, pExcludes)
+                            .followingSymLinks(followSymlinks));
+        } catch (ArchiverException | IOException e) {
             throw new MojoExecutionException("Error adding directory to source archive.", e);
         }
     }
@@ -474,12 +487,23 @@ public abstract class AbstractSourceJarMojo extends AbstractMojo {
             throws MojoExecutionException {
         try {
             getLog().debug("add directory " + sourceDirectory + " to archiver with prefix " + prefix);
-            archiver.addFileSet(DefaultFileSet.fileSet(sourceDirectory)
-                    .prefixed(prefix)
-                    .includeExclude(pIncludes, pExcludes)
-                    .followingSymLinks(followSymlinks));
-        } catch (ArchiverException e) {
+            addFileSet(
+                    archiver,
+                    DefaultFileSet.fileSet(sourceDirectory)
+                            .prefixed(prefix)
+                            .includeExclude(pIncludes, pExcludes)
+                            .followingSymLinks(followSymlinks));
+        } catch (ArchiverException | IOException e) {
             throw new MojoExecutionException("Error adding directory to source archive.", e);
+        }
+    }
+
+    private void addFileSet(Archiver archiver, DefaultFileSet fileSet) throws IOException {
+        if (emptyDirectories.leaveOutOf(fileSet)) {
+            archiver.addFileSet(fileSet);
+        } else {
+            getLog().debug("no file selected in " + fileSet.getDirectory()
+                    + ", only directories: not added to archiver");
         }
     }
 
