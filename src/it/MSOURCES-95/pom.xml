@@ -34,6 +34,18 @@
   </properties>
 
   <build>
+    <resources>
+      <resource>
+        <directory>src/main/resources</directory>
+      </resource>
+      <resource>
+        <!-- selects nothing but a directory that setup.groovy creates empty -->
+        <directory>src/main/templates</directory>
+        <includes>
+          <include>drafts/**</include>
+        </includes>
+      </resource>
+    </resources>
     <plugins>
       <plugin>
         <groupId>org.apache.maven.plugins</groupId>

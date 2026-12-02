@@ -32,5 +32,17 @@ under the License.
         </p>
       </answer>
     </faq>
+    <faq id="Why are the empty directories of my project not in the source jar">
+      <question>Why are the empty directories of my project not in the source jar?</question>
+      <answer>
+        <p>
+        Since version 3.5.0, a directory below the source and resource directories is only added to the jar together
+        with at least one file in or below it. A directory that is empty, or whose files are all excluded, holds no
+        sources. And as Git does not track empty directories, such a directory used to make a released jar differ from
+        the one that is rebuilt from a fresh checkout, for example when an IDE had left an empty output directory below
+        <code>src/main/java</code>.
+        </p>
+      </answer>
+    </faq>
   </part>
 </faqs>
