@@ -22,6 +22,9 @@ import java.nio.file.attribute.FileTime
 import java.time.Instant
 import org.apache.commons.compress.archivers.zip.*
 
+// Make sure the empty directory that setup.groovy creates is there: the checksum below shows that it changes nothing
+assert new File(basedir, 'src/main/resources/target/generated-sources/annotations').isDirectory()
+
 File deployDir = new File(basedir, 'target/repo/org/apache/maven/its/reproducible/1.0')
 
 assert deployDir.exists()
