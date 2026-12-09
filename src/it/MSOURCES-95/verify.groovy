@@ -17,6 +17,8 @@
  * under the License.
  */
 
+import java.util.zip.ZipFile
+
 File buildLog = new File(basedir, 'build.log')
 
 String sourcesJarFileName = 'empty-source-directory-1.0-SNAPSHOT-sources.jar'
@@ -31,3 +33,10 @@ assert buildLog.text =~ /(?i) Building jar: .*${testSourcesJarFileName}/
 // Make sure the jars are not re-created on subsequent builds
 assert buildLog.text =~ /(?i) Archive .*${sourcesJarFileName} is uptodate/
 assert buildLog.text =~ /(?i) Archive .*${testSourcesJarFileName} is uptodate/
+
+// Make sure the empty directories that setup.groovy creates are there, and are not archived
+assert new File(basedir, 'src/main/java/target/generated-sources/annotations').isDirectory()
+assert new File(basedir, 'src/main/templates/drafts').isDirectory()
+new ZipFile(new File(basedir, "target/${sourcesJarFileName}")).withCloseable { zip ->
+    assert zip.entries().collect { it.name }.findAll { !it.startsWith('META-INF/') } == ['main.properties']
+}

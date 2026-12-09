@@ -64,7 +64,8 @@ public abstract class AbstractSourceJarMojo extends AbstractMojo {
 
     /**
      * List of files to include. Specified as fileset patterns which are relative to the input directory whose contents
-     * is being packaged into the JAR.
+     * is being packaged into the JAR. Since 3.5.0, a directory is only added to the JAR together with a file in or
+     * below it: one that is empty, or whose files are all excluded, is left out.
      *
      * @since 2.1
      */
@@ -455,7 +456,8 @@ public abstract class AbstractSourceJarMojo extends AbstractMojo {
             getLog().debug("add directory " + sourceDirectory + " to archiver");
             archiver.addFileSet(DefaultFileSet.fileSet(sourceDirectory)
                     .includeExclude(pIncludes, pExcludes)
-                    .followingSymLinks(followSymlinks));
+                    .followingSymLinks(followSymlinks)
+                    .includeEmptyDirs(false));
         } catch (ArchiverException e) {
             throw new MojoExecutionException("Error adding directory to source archive.", e);
         }
@@ -477,7 +479,8 @@ public abstract class AbstractSourceJarMojo extends AbstractMojo {
             archiver.addFileSet(DefaultFileSet.fileSet(sourceDirectory)
                     .prefixed(prefix)
                     .includeExclude(pIncludes, pExcludes)
-                    .followingSymLinks(followSymlinks));
+                    .followingSymLinks(followSymlinks)
+                    .includeEmptyDirs(false));
         } catch (ArchiverException e) {
             throw new MojoExecutionException("Error adding directory to source archive.", e);
         }
