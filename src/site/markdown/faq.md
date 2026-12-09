@@ -26,9 +26,20 @@ under the License.
 # Frequently Asked Questions
 
 1. [How can I generate a source jar of the test classes?](#How_can_I_generate_a_source_jar_of_the_test_classes)
+1. [Why are the empty directories of my project not in the source jar?](#Why_are_the_empty_directories_of_my_project_not_in_the_source_jar)
 
 <a id="How_can_I_generate_a_source_jar_of_the_test_classes"></a>
 
 ### How can I generate a source jar of the test classes?
 
 Use the source:test-jar goal to generate a jar file that contains the project test sources.
+
+<a id="Why_are_the_empty_directories_of_my_project_not_in_the_source_jar"></a>
+
+### Why are the empty directories of my project not in the source jar?
+
+Since version 4.0.0-beta-2, a directory below the source and resource directories is only added to the jar together
+with at least one file in or below it. A directory that is empty, or whose files are all excluded, holds no
+sources. And as Git does not track empty directories, such a directory used to make a released jar differ from
+the one that is rebuilt from a fresh checkout, for example when an IDE had left an empty output directory below
+`src/main/java`.
