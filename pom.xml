@@ -78,6 +78,8 @@ under the License.
 
   <properties>
     <javaVersion>17</javaVersion>
+    <!-- The minimum Maven version that this plugin can be built with. -->
+    <minimalMavenBuildVersion>${mavenVersion}</minimalMavenBuildVersion>
     <!-- JUnit 6 needs Java 17, which this Maven 4 line already requires -->
     <versions.junit>6.1.3</versions.junit>
     <!-- the name maven-parent 50 and older read -->
