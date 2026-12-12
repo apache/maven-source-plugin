@@ -86,7 +86,7 @@ under the License.
     <maven.site.path.suffix>LATEST-4.x</maven.site.path.suffix>
 
     <mavenArchiverVersion>4.0.0-beta-6</mavenArchiverVersion>
-    <mavenPluginPluginVersion>4.0.0-beta-2</mavenPluginPluginVersion>
+    <mavenPluginPluginVersion>4.0.0-beta-3</mavenPluginPluginVersion>
     <mockitoVersion>5.25.0</mockitoVersion>
     <plexusArchiverVersion>4.16.1</plexusArchiverVersion>
     <version.maven-plugin-tools>${mavenPluginPluginVersion}</version.maven-plugin-tools>
