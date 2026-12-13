@@ -106,8 +106,8 @@ class EmptyDirectoriesTest extends AbstractSourcePluginTest {
         file(sources, "io/example/App.java");
         // an even second: the time of a jar entry has a resolution of two seconds
         FileTime time = FileTime.from(Instant.parse("2001-01-15T12:00:00Z"));
-        Files.setLastModifiedTime(new File(sources, "io/example").toPath(), time);
-        Files.setLastModifiedTime(new File(sources, "io").toPath(), time);
+        Files.setLastModifiedTime(sources.toPath().resolve("io/example"), time);
+        Files.setLastModifiedTime(sources.toPath().resolve("io"), time);
 
         mojo.execute();
 
