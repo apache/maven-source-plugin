@@ -28,7 +28,7 @@ under the License.
   </parent>
 
   <artifactId>maven-source-plugin</artifactId>
-  <version>3.5.0</version>
+  <version>3.5.1-SNAPSHOT</version>
   <packaging>maven-plugin</packaging>
 
   <name>Apache Maven Source Plugin</name>
@@ -58,7 +58,7 @@ under the License.
   <scm>
     <connection>scm:git:https://gitbox.apache.org/repos/asf/maven-source-plugin.git</connection>
     <developerConnection>scm:git:https://gitbox.apache.org/repos/asf/maven-source-plugin.git</developerConnection>
-    <tag>maven-source-plugin-3.5.0</tag>
+    <tag>HEAD</tag>
     <url>https://github.com/apache/maven-source-plugin/tree/${project.scm.tag}</url>
   </scm>
   <issueManagement>
@@ -81,7 +81,7 @@ under the License.
 
     <enforce.dependency.declarations>true</enforce.dependency.declarations>
 
-    <project.build.outputTimestamp>2026-12-19T12:49:14Z</project.build.outputTimestamp>
+    <project.build.outputTimestamp>2026-12-19T12:49:31Z</project.build.outputTimestamp>
   </properties>
 
   <dependencyManagement>
