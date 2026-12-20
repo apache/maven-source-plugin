@@ -29,7 +29,7 @@ under the License.
       <answer>
         <p>
         Run <code>mvn source:test-jar</code> to package existing test sources. This goal executes the build lifecycle
-        up to and including the <code>generate-sources</code> phase. It does not execute the
+        through the <code>generate-sources</code> phase. It does not execute the
         <code>generate-test-sources</code> phase. If your project generates test sources during
         <code>generate-test-sources</code>, run <code>mvn source:generated-test-jar</code> instead.
         </p>
