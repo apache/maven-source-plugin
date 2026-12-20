@@ -292,8 +292,10 @@ public abstract class AbstractSourceJarMojo implements Mojo {
      * @throws MojoException in case of an error.
      */
     protected void packageSources(List<Project> theProjects) throws MojoException {
-        Artifact currentProjectArtifact = project.getMainArtifact().get();
-        if (!currentProjectArtifact.getClassifier().isEmpty()) {
+        // a project with pom packaging, e.g. an aggregator, has no main artifact
+        Artifact currentProjectArtifact = project.getMainArtifact().orElse(null);
+        if (currentProjectArtifact != null
+                && !currentProjectArtifact.getClassifier().isEmpty()) {
             getLog().warn("NOT adding sources to artifacts with classifier as Maven only supports one classifier "
                     + "per artifact. Current artifact [" + currentProjectArtifact.key() + "] has a ["
                     + currentProjectArtifact.getClassifier() + "] classifier.");
