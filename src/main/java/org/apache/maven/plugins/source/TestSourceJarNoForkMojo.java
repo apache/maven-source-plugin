@@ -26,6 +26,7 @@ import org.apache.maven.api.Language;
 import org.apache.maven.api.Project;
 import org.apache.maven.api.ProjectScope;
 import org.apache.maven.api.SourceRoot;
+import org.apache.maven.api.Type;
 import org.apache.maven.api.plugin.annotations.Mojo;
 import org.apache.maven.api.plugin.annotations.Parameter;
 
@@ -72,5 +73,13 @@ public class TestSourceJarNoForkMojo extends AbstractSourceJarMojo {
      */
     protected String getClassifier() {
         return classifier;
+    }
+
+    /**
+     * @return The type {@code test-java-source}
+     */
+    @Override
+    protected String getType() {
+        return Type.TEST_JAVA_SOURCE;
     }
 }
