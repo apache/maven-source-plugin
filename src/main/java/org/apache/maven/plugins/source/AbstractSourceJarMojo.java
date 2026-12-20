@@ -512,7 +512,7 @@ public abstract class AbstractSourceJarMojo implements Mojo {
      * @return The type {@code java-source}
      */
     protected String getType() {
-        return "java-source";
+        return Type.JAVA_SOURCE;
     }
 
     /**
