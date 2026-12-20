@@ -33,9 +33,11 @@ import org.apache.maven.project.MavenProjectHelper;
 import org.codehaus.plexus.archiver.jar.JarArchiver;
 
 /**
- * This goal bundles all the test sources into a jar archive.  This goal functions the same
- * as the test-jar goal but does not fork the build, and is suitable for attaching
- * to the build lifecycle.
+ * Bundles test sources into a JAR without forking the build lifecycle.
+ *
+ * <p>Use this goal when configuring an execution in the POM. Its default phase is <code>package</code>,
+ * so it includes test sources registered during <code>generate-test-sources</code>
+ * without running earlier phases again.</p>
  *
  * @since 2.1
  */
