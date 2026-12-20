@@ -29,7 +29,7 @@ import org.codehaus.plexus.archiver.jar.JarArchiver;
 
 /**
  * Bundles existing test sources into a JAR.
- * This goal forks the build lifecycle through <code>generate-sources</code>.
+ * This goal forks the build lifecycle up to and including the <code>generate-sources</code> phase.
  *
  * <p>When invoked directly, this goal does not run <code>generate-test-sources</code>.
  * Use <code>source:generated-test-jar</code> to run test source generators,
