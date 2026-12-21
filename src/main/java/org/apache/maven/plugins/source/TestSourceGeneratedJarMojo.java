@@ -28,7 +28,12 @@ import org.apache.maven.project.MavenProjectHelper;
 import org.codehaus.plexus.archiver.jar.JarArchiver;
 
 /**
- * This plugin bundles all the test sources into a jar archive.
+ * Bundles test sources into a JAR after running the build lifecycle through
+ * the <code>generate-test-sources</code> phase.
+ *
+ * <p>The forked lifecycle also runs <code>compile</code>. Use <code>source:test-jar</code>
+ * to package existing test sources without compiling the project.
+ * For a lifecycle binding, use <code>source:test-jar-no-fork</code>.</p>
  *
  * @since 2.2
  */
