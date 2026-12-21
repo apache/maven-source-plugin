@@ -28,7 +28,7 @@ under the License.
   </parent>
 
   <artifactId>maven-source-plugin</artifactId>
-  <version>4.0.0-beta-2</version>
+  <version>4.0.0-beta-3-SNAPSHOT</version>
   <packaging>maven-plugin</packaging>
 
   <name>Apache Maven Source Plugin</name>
@@ -92,7 +92,7 @@ under the License.
     <mockitoVersion>5.25.0</mockitoVersion>
     <plexusArchiverVersion>4.16.1</plexusArchiverVersion>
     <version.maven-plugin-tools>${mavenPluginPluginVersion}</version.maven-plugin-tools>
-    <project.build.outputTimestamp>2026-12-21T21:57:04Z</project.build.outputTimestamp>
+    <project.build.outputTimestamp>2026-12-21T21:59:02Z</project.build.outputTimestamp>
   </properties>
 
   <dependencyManagement>
