@@ -22,7 +22,12 @@ import org.apache.maven.api.plugin.annotations.Execute;
 import org.apache.maven.api.plugin.annotations.Mojo;
 
 /**
- * This plugin bundles all the test sources into a jar archive.
+ * Bundles existing test sources into a JAR.
+ * This goal forks the build lifecycle through the <code>generate-sources</code> phase.
+ *
+ * <p>When invoked directly, this goal does not run <code>generate-test-sources</code>.
+ * Use <code>source:generated-test-jar</code> to run test source generators,
+ * or bind <code>source:test-jar-no-fork</code> to the build lifecycle.</p>
  *
  * @since 2.0.3
  */
