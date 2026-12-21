@@ -33,13 +33,13 @@ Starting with version 3.0.0 of the plugin all properties which could be used via
 
 ## Goals Overview
 
-The Source Plugin has five goals:
-
-- [source:aggregate](./aggregate-mojo.html) aggregrates sources for all modules in an aggregator project.
+- [source:aggregate](./aggregate-mojo.html) aggregates sources for all modules in an aggregator project.
 - [source:jar](./jar-mojo.html) is used to bundle the main sources of the project into a jar archive.
-- [source:test-jar](./test-jar-mojo.html) on the other hand, is used to bundle the test sources of the project into a jar archive.
+- [source:test-jar](./test-jar-mojo.html) packages existing test sources after running the lifecycle through the `generate-sources` phase.
+- [source:generated-test-jar](./generated-test-jar-mojo.html) runs the lifecycle through the `generate-test-sources` phase before packaging test sources.
 - [source:jar-no-fork](./jar-no-fork-mojo.html) is similar to **jar** but does not fork the build lifecycle.
-- [source:test-jar-no-fork](./test-jar-no-fork-mojo.html) is similar to **test-jar** but does not fork the build lifecycle.
+- [source:test-jar-no-fork](./test-jar-no-fork-mojo.html) packages test sources without forking the lifecycle. Use it for executions configured in the POM.
+
 ## Usage
 
 General instructions on how to use the Source Plugin can be found on the [usage page](./usage.html). Some more specific use cases are described in the examples given below.
