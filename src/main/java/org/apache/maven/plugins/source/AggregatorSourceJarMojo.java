@@ -38,8 +38,9 @@ public class AggregatorSourceJarMojo extends SourceJarMojo {
     protected void doExecute() throws MojoException {
         String type = getProject().getPackaging().type().id();
         if (!Type.POM.equals(type)) {
-            throw new MojoException("The aggregate goal requires a project with [" + Type.POM
-                    + "] packaging. Current project [" + getProject().getId() + "] has a [" + type + "] packaging.");
+            // an execution declared in an aggregator POM is inherited by its modules
+            getLog().info("Skipping aggregate goal for " + getProject().getId() + " with [" + type + "] packaging.");
+            return;
         }
         packageSources(reactorProjects);
     }

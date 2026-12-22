@@ -46,6 +46,15 @@
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-source-plugin</artifactId>
         <version>@project.version@</version>
+        <executions>
+          <!-- inherited by the jar modules, where the goal has to be skipped -->
+          <execution>
+            <id>aggregate-sources</id>
+            <goals>
+              <goal>aggregate</goal>
+            </goals>
+          </execution>
+        </executions>
       </plugin>
     </plugins>
   </build>
