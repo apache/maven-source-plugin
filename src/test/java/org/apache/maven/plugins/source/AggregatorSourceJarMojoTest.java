@@ -18,21 +18,24 @@
  */
 package org.apache.maven.plugins.source;
 
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
 import org.apache.maven.api.Packaging;
 import org.apache.maven.api.Project;
 import org.apache.maven.api.Type;
+import org.apache.maven.api.model.Model;
 import org.apache.maven.api.plugin.Log;
-import org.apache.maven.api.plugin.MojoException;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.contains;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
@@ -52,31 +55,44 @@ class AggregatorSourceJarMojoTest {
     }
 
     @Test
-    void testPomPackagingPackagesTheReactorProjects() {
+    void testPomPackagingPackagesOnlyItsOwnSubprojects() {
         Log log = mock(Log.class);
         RecordingAggregatorSourceJarMojo mojo = mojoWithPackaging(Type.POM, log);
-        List<Project> reactorProjects = Collections.singletonList(mock(Project.class));
-        mojo.reactorProjects = reactorProjects;
+        Path basedir = Paths.get("aggregate").toAbsolutePath();
+        Model model = Model.newBuilder()
+                .subprojects(Collections.singletonList("child"))
+                .build();
+        when(mojo.project.getBasedir()).thenReturn(basedir);
+        when(mojo.project.getModel()).thenReturn(model);
+        Project child = project(basedir.resolve("child"));
+        Project unrelated = project(basedir.resolveSibling("unrelated"));
+        mojo.reactorProjects = Arrays.asList(mojo.project, child, unrelated);
 
         mojo.doExecute();
 
-        assertEquals(reactorProjects, mojo.packagedProjects);
+        assertEquals(Arrays.asList(mojo.project, child), mojo.packagedProjects);
         verifyNoInteractions(log);
     }
 
+    private static Project project(Path basedir) {
+        Project project = mock(Project.class);
+        when(project.getBasedir()).thenReturn(basedir);
+        when(project.getModel()).thenReturn(Model.newInstance());
+        return project;
+    }
+
     /**
-     * The goal cannot aggregate anything for non-POM packaging, so it fails rather than leaving the user with no
-     * source archive and no reason why.
+     * The modules of an aggregator inherit its execution, so non-POM packaging is skipped, not failed.
      */
     @Test
-    void testNonPomPackagingFails() {
-        RecordingAggregatorSourceJarMojo mojo = mojoWithPackaging("jar", mock(Log.class));
+    void testNonPomPackagingIsSkipped() {
+        Log log = mock(Log.class);
+        RecordingAggregatorSourceJarMojo mojo = mojoWithPackaging("jar", log);
 
-        MojoException e = assertThrows(MojoException.class, mojo::doExecute);
+        mojo.doExecute();
 
         assertNull(mojo.packagedProjects, "Sources should not be packaged for non-POM packaging");
-        assertTrue(e.getMessage().contains("jar"), "Message should name the actual packaging: " + e.getMessage());
-        assertTrue(e.getMessage().contains("aggregate:1.0:pom"), "Message should name the project: " + e.getMessage());
+        verify(log).info(contains("[jar] packaging"));
     }
 
     private static RecordingAggregatorSourceJarMojo mojoWithPackaging(String type, Log log) {
