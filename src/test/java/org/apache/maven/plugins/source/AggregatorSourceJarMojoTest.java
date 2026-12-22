@@ -18,12 +18,16 @@
  */
 package org.apache.maven.plugins.source;
 
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
 import org.apache.maven.api.Packaging;
 import org.apache.maven.api.Project;
 import org.apache.maven.api.Type;
+import org.apache.maven.api.model.Model;
 import org.apache.maven.api.plugin.Log;
 import org.junit.jupiter.api.Test;
 
@@ -51,16 +55,30 @@ class AggregatorSourceJarMojoTest {
     }
 
     @Test
-    void testPomPackagingPackagesTheReactorProjects() {
+    void testPomPackagingPackagesOnlyItsOwnSubprojects() {
         Log log = mock(Log.class);
         RecordingAggregatorSourceJarMojo mojo = mojoWithPackaging(Type.POM, log);
-        List<Project> reactorProjects = Collections.singletonList(mock(Project.class));
-        mojo.reactorProjects = reactorProjects;
+        Path basedir = Paths.get("aggregate").toAbsolutePath();
+        Model model = Model.newBuilder()
+                .subprojects(Collections.singletonList("child"))
+                .build();
+        when(mojo.project.getBasedir()).thenReturn(basedir);
+        when(mojo.project.getModel()).thenReturn(model);
+        Project child = project(basedir.resolve("child"));
+        Project unrelated = project(basedir.resolveSibling("unrelated"));
+        mojo.reactorProjects = Arrays.asList(mojo.project, child, unrelated);
 
         mojo.doExecute();
 
-        assertEquals(reactorProjects, mojo.packagedProjects);
+        assertEquals(Arrays.asList(mojo.project, child), mojo.packagedProjects);
         verifyNoInteractions(log);
+    }
+
+    private static Project project(Path basedir) {
+        Project project = mock(Project.class);
+        when(project.getBasedir()).thenReturn(basedir);
+        when(project.getModel()).thenReturn(Model.newInstance());
+        return project;
     }
 
     /**

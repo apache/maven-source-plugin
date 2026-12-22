@@ -18,7 +18,15 @@
  */
 package org.apache.maven.plugins.source;
 
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+
+import org.apache.maven.api.Project;
 import org.apache.maven.api.Type;
+import org.apache.maven.api.model.Model;
 import org.apache.maven.api.plugin.MojoException;
 import org.apache.maven.api.plugin.annotations.Execute;
 import org.apache.maven.api.plugin.annotations.Mojo;
@@ -42,6 +50,31 @@ public class AggregatorSourceJarMojo extends SourceJarMojo {
             getLog().info("Skipping aggregate goal for " + getProject().getId() + " with [" + type + "] packaging.");
             return;
         }
-        packageSources(reactorProjects);
+        packageSources(ownProjects());
+    }
+
+    /**
+     * This project and the subprojects below it. The other projects of the session are left out, so that the
+     * archive does not depend on what else is built at the same time.
+     */
+    private List<Project> ownProjects() {
+        Set<Project> own = new HashSet<>();
+        collect(getProject(), own);
+        // keep the build order of the session
+        return reactorProjects.stream().filter(own::contains).collect(Collectors.toList());
+    }
+
+    @SuppressWarnings("deprecation") // POMs with model version 4.0.0 declare modules
+    private void collect(Project parent, Set<Project> own) {
+        if (!own.add(parent)) {
+            return;
+        }
+        Model model = parent.getModel();
+        Stream.concat(model.getSubprojects().stream(), model.getModules().stream())
+                .map(name -> parent.getBasedir().resolve(name).normalize())
+                .forEach(path -> reactorProjects.stream()
+                        // a subproject is declared by its directory or by its POM file
+                        .filter(p -> path.equals(p.getBasedir()) || path.equals(p.getPomPath()))
+                        .forEach(p -> collect(p, own)));
     }
 }
