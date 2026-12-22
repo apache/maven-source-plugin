@@ -25,14 +25,13 @@ import org.apache.maven.api.Packaging;
 import org.apache.maven.api.Project;
 import org.apache.maven.api.Type;
 import org.apache.maven.api.plugin.Log;
-import org.apache.maven.api.plugin.MojoException;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.contains;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
 import static org.mockito.Mockito.when;
 
@@ -65,18 +64,17 @@ class AggregatorSourceJarMojoTest {
     }
 
     /**
-     * The goal cannot aggregate anything for non-POM packaging, so it fails rather than leaving the user with no
-     * source archive and no reason why.
+     * The modules of an aggregator inherit its execution, so non-POM packaging is skipped, not failed.
      */
     @Test
-    void testNonPomPackagingFails() {
-        RecordingAggregatorSourceJarMojo mojo = mojoWithPackaging("jar", mock(Log.class));
+    void testNonPomPackagingIsSkipped() {
+        Log log = mock(Log.class);
+        RecordingAggregatorSourceJarMojo mojo = mojoWithPackaging("jar", log);
 
-        MojoException e = assertThrows(MojoException.class, mojo::doExecute);
+        mojo.doExecute();
 
         assertNull(mojo.packagedProjects, "Sources should not be packaged for non-POM packaging");
-        assertTrue(e.getMessage().contains("jar"), "Message should name the actual packaging: " + e.getMessage());
-        assertTrue(e.getMessage().contains("aggregate:1.0:pom"), "Message should name the project: " + e.getMessage());
+        verify(log).info(contains("[jar] packaging"));
     }
 
     private static RecordingAggregatorSourceJarMojo mojoWithPackaging(String type, Log log) {
