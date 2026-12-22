@@ -32,7 +32,13 @@ under the License.
 
 ### How can I generate a source jar of the test classes?
 
-Use the source:test-jar goal to generate a jar file that contains the project test sources.
+Run `mvn source:test-jar` to package existing test sources. This goal executes the build lifecycle
+through the `generate-sources` phase. It does not execute the
+`generate-test-sources` phase. If your project generates test sources during
+`generate-test-sources`, run `mvn source:generated-test-jar` instead.
+
+In the POM, use `source:test-jar-no-fork` at `package` to include generated
+test sources without repeating earlier lifecycle phases.
 
 <a id="Why_are_the_empty_directories_of_my_project_not_in_the_source_jar"></a>
 
