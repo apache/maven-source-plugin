@@ -37,6 +37,7 @@ import org.apache.maven.testing.plugin.stubs.SessionMock;
 import org.junit.jupiter.api.Test;
 
 import static org.apache.maven.testing.plugin.MojoExtension.getBasedir;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
@@ -71,6 +72,14 @@ public class TestSourceJarMojoTest extends AbstractSourcePluginTestCase {
             "META-INF/maven/source/maven-source-plugin-test-project-001/pom.properties",
             "META-INF/maven/source/maven-source-plugin-test-project-001/pom.xml"
         });
+    }
+
+    @Test
+    @InjectMojo(goal = "test-jar")
+    @Basedir("${basedir}/target/test-classes/unit/project-001")
+    @MojoParameter(name = "classifier", value = "test-sources")
+    public void testArtifactType(AbstractSourceJarMojo mojo) {
+        assertEquals("test-java-source", mojo.getType());
     }
 
     @Test
