@@ -82,6 +82,8 @@ under the License.
     <enforce.dependency.declarations>true</enforce.dependency.declarations>
 
     <project.build.outputTimestamp>2026-12-19T12:49:31Z</project.build.outputTimestamp>
+    <!-- each IT forks its own Maven; override with -Dinvoker.parallelThreads=N -->
+    <invoker.parallelThreads>0.75C</invoker.parallelThreads>
   </properties>
 
   <dependencyManagement>
@@ -221,6 +223,7 @@ under the License.
                   <goal>install</goal>
                 </goals>
                 <addTestClassPath>true</addTestClassPath>
+                <mavenOpts>-XX:TieredStopAtLevel=1 -XX:+UseSerialGC</mavenOpts>
               </configuration>
             </plugin>
           </plugins>
