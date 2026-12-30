@@ -55,6 +55,15 @@ import org.codehaus.plexus.util.FileUtils;
 public abstract class AbstractSourceJarMojo extends AbstractMojo {
     private static final String[] DEFAULT_INCLUDES = new String[] {"**/**"};
 
+    /**
+     * Source directories to include in the archive.
+     * When omitted, the project's compile or test compile source roots are used.
+     *
+     * @since 3.5.1
+     */
+    @Parameter
+    private List<String> sourceDirectories;
+
     protected AbstractSourceJarMojo(MavenProjectHelper projectHelper, @Named("jar") JarArchiver jarArchiver) {
         this.projectHelper = projectHelper;
         this.jarArchiver = jarArchiver;
@@ -373,9 +382,12 @@ public abstract class AbstractSourceJarMojo extends AbstractMojo {
             }
         }
 
-        for (String s : getSources(p)) {
-
+        List<String> sources = sourceDirectories != null ? sourceDirectories : getSources(p);
+        for (String s : sources) {
             File sourceDirectory = new File(s);
+            if (!sourceDirectory.isAbsolute()) {
+                sourceDirectory = new File(p.getBasedir(), s);
+            }
 
             if (sourceDirectory.exists()) {
                 addDirectory(archiver, sourceDirectory, getCombinedIncludes(null), getCombinedExcludes(null));
