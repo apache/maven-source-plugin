@@ -24,7 +24,9 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 import org.apache.maven.api.Artifact;
@@ -391,9 +393,16 @@ public abstract class AbstractSourceJarMojo implements Mojo {
             }
         }
 
+        Map<Path, String> versionedDirectories = getVersionedDirectories(project);
         for (Path sourceDirectory : getSources(project)) {
             if (Files.exists(sourceDirectory)) {
-                addDirectory(archiver, sourceDirectory, getCombinedIncludes(null), getCombinedExcludes(null));
+                String prefix = versionedDirectories.get(sourceDirectory);
+                if (prefix != null) {
+                    addDirectory(
+                            archiver, sourceDirectory, prefix, getCombinedIncludes(null), getCombinedExcludes(null));
+                } else {
+                    addDirectory(archiver, sourceDirectory, getCombinedIncludes(null), getCombinedExcludes(null));
+                }
             }
         }
 
@@ -425,6 +434,80 @@ public abstract class AbstractSourceJarMojo implements Mojo {
                 addDirectory(archiver, absoluteSourceDirectory, combinedIncludes, combinedExcludes);
             }
         }
+    }
+
+    /**
+     * Finds the source directories of a multi-release project which belong below {@code META-INF/versions/}. As in
+     * maven-compiler-plugin, the lowest target version is the base version, whose sources stay at the root of the
+     * archive, and the release property of the compiler is the target version of a directory that declares none.
+     * Without that property such a directory is the base, because its version is not known here.
+     *
+     * @param project the project to archive
+     * @return the path in the archive for each source directory that is not at its root
+     */
+    private Map<Path, String> getVersionedDirectories(Project project) {
+        List<SourceRoot> roots = projectManager
+                .getEnabledSourceRoots(project, getScope(), Language.JAVA_FAMILY)
+                .filter(root -> Files.exists(root.directory()))
+                .toList();
+        if (roots.stream().allMatch(root -> root.targetVersion().isEmpty())) {
+            return Map.of();
+        }
+
+        String directory = project.getBuild().getDirectory();
+        Path buildDirectory = directory == null ? null : project.getBasedir().resolve(directory);
+        int defaultRelease = getDefaultRelease(project);
+        Map<Path, Integer> releases = new HashMap<>();
+        for (SourceRoot root : roots) {
+            Path path = root.directory();
+            if (root.targetVersion().isPresent()) {
+                releases.put(path, parseRelease(root.targetVersion().get().toString()));
+            } else if (buildDirectory == null || !path.startsWith(buildDirectory)) {
+                // maven-compiler-plugin adds its directory for generated sources only after it chose the base version
+                releases.putIfAbsent(path, defaultRelease);
+            }
+        }
+
+        int baseRelease = Collections.min(releases.values());
+        Map<Path, String> result = new HashMap<>();
+        releases.forEach((path, release) -> {
+            if (release != baseRelease) {
+                result.put(path, "META-INF/versions/" + release + "/");
+            }
+        });
+        return result;
+    }
+
+    /**
+     * @return the release that the compiler properties set, or 0 if they set none that can be used
+     */
+    private int getDefaultRelease(Project project) {
+        Map<String, String> properties = session.getEffectiveProperties(project);
+        String release = properties.get("maven.compiler.release");
+        if (ProjectScope.TEST.equals(getScope())) {
+            release = properties.getOrDefault("maven.compiler.testRelease", release);
+        }
+        try {
+            return release == null || release.isBlank() ? 0 : parseRelease(release);
+        } catch (MojoException e) {
+            getLog().debug("Ignoring the release property of the compiler", e);
+            return 0;
+        }
+    }
+
+    private static int parseRelease(String version) {
+        try {
+            return Runtime.Version.parse(version.trim()).feature();
+        } catch (IllegalArgumentException e) {
+            throw new MojoException("Invalid Java release: " + version, e);
+        }
+    }
+
+    /**
+     * @return the scope of the sources that this goal archives
+     */
+    ProjectScope getScope() {
+        return ProjectScope.MAIN;
     }
 
     /**

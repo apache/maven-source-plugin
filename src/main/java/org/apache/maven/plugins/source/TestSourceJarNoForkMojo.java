@@ -84,4 +84,9 @@ public class TestSourceJarNoForkMojo extends AbstractSourceJarMojo {
     protected String getType() {
         return Type.TEST_JAVA_SOURCE;
     }
+
+    @Override
+    ProjectScope getScope() {
+        return ProjectScope.TEST;
+    }
 }
