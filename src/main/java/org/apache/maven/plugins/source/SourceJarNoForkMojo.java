@@ -21,6 +21,9 @@ package org.apache.maven.plugins.source;
 import javax.inject.Inject;
 import javax.inject.Named;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
@@ -53,11 +56,33 @@ public class SourceJarNoForkMojo extends AbstractSourceJarMojo {
     protected String classifier;
 
     /**
+     * Directories to archive instead of the project's compile source roots. Relative paths are resolved against
+     * each module's base directory, including for the aggregate goal. Resources are still added unless excluded.
+     *
+     * @since 3.5.1
+     */
+    @Parameter
+    private List<String> sourceDirectories;
+
+    /**
      * {@inheritDoc}
      */
     @Override
     protected List<String> getSources(MavenProject p) {
-        return p.getCompileSourceRoots();
+        if (sourceDirectories == null) {
+            return p.getCompileSourceRoots();
+        }
+
+        List<String> sources = new ArrayList<>(sourceDirectories.size());
+        for (String configured : sourceDirectories) {
+            Path directory = p.getBasedir().toPath().resolve(configured);
+            if (Files.isDirectory(directory)) {
+                sources.add(directory.toString());
+            } else {
+                getLog().warn("Skipping invalid source directory: " + directory);
+            }
+        }
+        return sources;
     }
 
     /**
