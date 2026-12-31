@@ -19,10 +19,19 @@
 
 import java.util.jar.JarFile
 
-def archive = new JarFile(new File(basedir, "target/configured-source-directories-1.0-SNAPSHOT-sources.jar"))
-try {
-    assert archive.getEntry("Custom.java") != null
-    assert archive.getEntry("MyClass.java") == null
-} finally {
-    archive.close()
+def prefix = 'target/configured-source-directories-1.0-SNAPSHOT'
+new JarFile(new File(basedir, "${prefix}-sources.jar")).withCloseable { jar ->
+    assert jar.getEntry('Custom.java') != null
+    assert jar.getEntry('MyClass.java') == null
+    assert jar.getEntry('TestOnly.java') == null
+}
+
+new JarFile(new File(basedir, "${prefix}-test-sources.jar")).withCloseable { jar ->
+    assert jar.getEntry('TestOnly.java') != null
+    assert jar.getEntry('Custom.java') == null
+}
+
+def missingDir = new File(basedir, 'src/missing')
+assert new File(basedir, 'build.log').readLines().any { line ->
+    line.contains("[WARNING] Skipping invalid source directory: ${missingDir}")
 }

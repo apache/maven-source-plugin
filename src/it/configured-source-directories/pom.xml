@@ -42,6 +42,7 @@
         <configuration>
           <sourceDirectories>
             <sourceDirectory>src/custom/java</sourceDirectory>
+            <sourceDirectory>src/missing</sourceDirectory>
           </sourceDirectories>
         </configuration>
         <executions>
@@ -49,6 +50,7 @@
             <id>attach-sources</id>
             <goals>
               <goal>jar-no-fork</goal>
+              <goal>test-jar-no-fork</goal>
             </goals>
           </execution>
         </executions>
